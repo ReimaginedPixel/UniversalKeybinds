@@ -1,0 +1,65 @@
+package com.pixelgameyt.universalkeybinds.compat;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
+
+/** Version compat layer for MC 1.20 – 1.20.6 (Mojang mappings). */
+public final class Vc {
+    private Vc() {}
+
+    public static boolean isVanillaKeybindsScreen(Screen s) {
+        return s instanceof KeyBindsScreen;
+    }
+
+    public static ResourceLocation id(String ns, String path) {
+        return new ResourceLocation(ns, path);
+    }
+
+    public static void blit(GuiGraphics g, ResourceLocation tex, int x, int y,
+                            float u, float v, int w, int h, int texW, int texH) {
+        g.blit(tex, x, y, u, v, w, h, texW, texH);
+    }
+
+    public static String categoryKey(KeyMapping km) {
+        return km.getCategory();
+    }
+
+    public static Component categoryTitle(KeyMapping km) {
+        return Component.translatable(km.getCategory());
+    }
+
+    public static void registerTex(ResourceLocation rl, NativeImage img) {
+        Minecraft.getInstance().getTextureManager().register(rl, new DynamicTexture(img));
+    }
+
+    public static void tooltip(GuiGraphics g, Font font, List<Component> lines, int x, int y) {
+        g.renderComponentTooltip(font, lines, x, y);
+    }
+
+    public static void scissor(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        g.enableScissor(x0, y0, x1, y1);
+    }
+
+    public static void pushScale(GuiGraphics g, float sx, float sy) {
+        g.pose().pushPose();
+        g.pose().scale(sx, sy, 1.0f);
+    }
+
+    public static void pop(GuiGraphics g) {
+        g.pose().popPose();
+    }
+
+    public static void unscissor(GuiGraphics g) {
+        g.disableScissor();
+    }
+}

@@ -1,0 +1,27 @@
+# gradle
+.gradle/
+build/
+out/
+classes/
+
+# idea
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# fabric
+run/
+remappedSrc/
+
+# eclipse
+*.launch
+build_*.log
+modrinth-upload/jars/

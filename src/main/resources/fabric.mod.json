@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "universalkeybinds",
+  "version": "${version}",
+  "name": "Universal Keybinds",
+  "description": "Save, export and import your keybinds across every Minecraft install. Pixel-art key buttons, conflict highlighting, per-mod categories, search and more.",
+  "authors": [
+    "ReimaginedPixel"
+  ],
+  "contact": {
+    "homepage": "https://github.com/ReimaginedPixel/UniversalKeybinds",
+    "sources": "https://github.com/ReimaginedPixel/UniversalKeybinds",
+    "issues": "https://github.com/ReimaginedPixel/UniversalKeybinds/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/universalkeybinds/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.pixelgameyt.universalkeybinds.UniversalKeybinds"
+    ],
+    "modmenu": [
+      "com.pixelgameyt.universalkeybinds.modmenu.UKModMenu"
+    ]
+  },
+  "mixins": [
+    "universalkeybinds.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${mc_range}",
+    "java": ">=${java_ver}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

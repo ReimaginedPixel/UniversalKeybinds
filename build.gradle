@@ -1,0 +1,126 @@
+buildscript {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'net.fabricmc:fabric-loom:1.17.17'
+    }
+}
+
+// Build matrix: -Pmcver=<key> selects the target. `range` is the fabric.mod.json
+// minecraft dependency range, `compat` picks the per-version source dir under src/compat.
+def MATRIX = [
+    '1.20.1' : [range: '>=1.20 <=1.20.2',   java: 17, compat: 'v120',  modmenu: '7.2.2'],
+    '1.20.4' : [range: '>=1.20.3 <=1.20.4', java: 17, compat: 'v120',  modmenu: '9.2.0'],
+    '1.20.6' : [range: '>=1.20.5 <=1.20.6', java: 21, compat: 'v120',  modmenu: '10.0.0'],
+    '1.21.1' : [range: '>=1.21 <=1.21.1',   java: 21, compat: 'v121',  modmenu: '11.0.4'],
+    '1.21.5' : [range: '>=1.21.2 <=1.21.5', java: 21, compat: 'v1212', modmenu: '14.0.2'],
+    '1.21.8' : [range: '>=1.21.6 <=1.21.8', java: 21, compat: 'v1216', modmenu: '15.0.2'],
+    '1.21.10': [range: '>=1.21.9 <=1.21.10', java: 21, compat: 'v1219', modmenu: '16.0.1'],
+    '26.1.2' : [range: '>=26.1 <=26.1.2',   java: 25, compat: 'v261',  modmenu: '18.0.0'],
+    '26.2'   : [range: '>=26.2 <=26.2',     java: 25, compat: 'v26',   modmenu: '20.0.1'],
+]
+
+def mcver = findProperty('mcver')
+def M = MATRIX[mcver]
+if (M == null) {
+    throw new GradleException("Unknown mcver '${mcver}'. Valid: ${MATRIX.keySet()}")
+}
+
+// 26.x ships unobfuscated Minecraft: the loom jar exposes two plugins —
+// 'fabric-loom' (legacy remap flow) and 'net.fabricmc.fabric-loom' (no-remap flow)
+def UNOBF = M.compat.startsWith('v26')
+apply plugin: (UNOBF ? 'net.fabricmc.fabric-loom' : 'fabric-loom')
+
+version = "${mod_version}+mc${mcver}"
+group = maven_group
+
+base {
+    archivesName = archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases'
+    }
+}
+
+if (UNOBF) {
+    // 26.x renamed core GUI types; mechanically rewrite the shared sources
+    def v26Dir = layout.buildDirectory.dir('v26src').get().asFile
+    tasks.register('genV26Sources', Sync) {
+        from 'src/main/java'
+        into v26Dir
+        filter { String line ->
+            line.replace('GuiGraphics', 'GuiGraphicsExtractor')
+                .replace('ResourceLocation', 'Identifier')
+                .replace('public void render(GuiGraphicsExtractor', 'public void extractRenderState(GuiGraphicsExtractor')
+                .replace('.render(g, mouseX, mouseY, delta)', '.extractRenderState(g, mouseX, mouseY, delta)')
+                .replace('.drawString(', '.text(')
+                .replace('.drawCenteredString(', '.centeredText(')
+                .replace('.setScreen(', '.setScreenAndShow(')
+        }
+    }
+    sourceSets.main.java.srcDirs = [v26Dir, "src/compat/${M.compat}/java"]
+    tasks.matching { it.name in ['compileJava', 'sourcesJar'] }.configureEach {
+        dependsOn 'genV26Sources'
+    }
+} else {
+    sourceSets {
+        main {
+            java {
+                srcDir "src/compat/${M.compat}/java"
+            }
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcver}"
+    if (UNOBF) {
+        implementation "net.fabricmc:fabric-loader:${loader_version}"
+        compileOnly("com.terraformersmc:modmenu:${M.modmenu}") {
+            transitive = false
+        }
+    } else {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+        modCompileOnly("com.terraformersmc:modmenu:${M.modmenu}") {
+            transitive = false
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', version
+    inputs.property 'mc_range', M.range
+    inputs.property 'java_ver', M.java
+
+    filesMatching('fabric.mod.json') {
+        expand version: version, mc_range: M.range, java_ver: M.java
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(Math.max(M.java, 21))
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = M.java
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+}
