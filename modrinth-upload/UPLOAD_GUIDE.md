@@ -30,17 +30,17 @@ Upload each jar from `jars/` as its **own version**. For every file:
 
 | File (in `jars/`) | Version name | Game versions to tick | Loader |
 |---|---|---|---|
-| `universalkeybinds-1.0.0+mc1.20.1.jar` | 1.0.0 (1.20–1.20.2) | 1.20, 1.20.1, 1.20.2 | Fabric |
-| `universalkeybinds-1.0.0+mc1.20.4.jar` | 1.0.0 (1.20.3–1.20.4) | 1.20.3, 1.20.4 | Fabric |
-| `universalkeybinds-1.0.0+mc1.20.6.jar` | 1.0.0 (1.20.5–1.20.6) | 1.20.5, 1.20.6 | Fabric |
-| `universalkeybinds-1.0.0+mc1.21.1.jar` | 1.0.0 (1.21–1.21.1) | 1.21, 1.21.1 | Fabric |
-| `universalkeybinds-1.0.0+mc1.21.5.jar` | 1.0.0 (1.21.2–1.21.5) | 1.21.2, 1.21.3, 1.21.4, 1.21.5 | Fabric |
-| `universalkeybinds-1.0.0+mc1.21.8.jar` | 1.0.0 (1.21.6–1.21.8) | 1.21.6, 1.21.7, 1.21.8 | Fabric |
-| `universalkeybinds-1.0.0+mc1.21.10.jar` | 1.0.0 (1.21.9–1.21.11) | 1.21.9, 1.21.10, 1.21.11 | Fabric |
-| `universalkeybinds-1.0.0+mc26.1.2.jar` | 1.0.0 (26.1.x) | 26.1, 26.1.1, 26.1.2 | Fabric |
-| `universalkeybinds-1.0.0+mc26.2.jar` | 1.0.0 (26.2) | 26.2 | Fabric |
+| `universalkeybinds-1.0.1+mc1.20.1.jar` | 1.0.1 (1.20–1.20.2) | 1.20, 1.20.1, 1.20.2 | Fabric |
+| `universalkeybinds-1.0.1+mc1.20.4.jar` | 1.0.1 (1.20.3–1.20.4) | 1.20.3, 1.20.4 | Fabric |
+| `universalkeybinds-1.0.1+mc1.20.6.jar` | 1.0.1 (1.20.5–1.20.6) | 1.20.5, 1.20.6 | Fabric |
+| `universalkeybinds-1.0.1+mc1.21.1.jar` | 1.0.1 (1.21–1.21.1) | 1.21, 1.21.1 | Fabric |
+| `universalkeybinds-1.0.1+mc1.21.5.jar` | 1.0.1 (1.21.2–1.21.5) | 1.21.2, 1.21.3, 1.21.4, 1.21.5 | Fabric |
+| `universalkeybinds-1.0.1+mc1.21.8.jar` | 1.0.1 (1.21.6–1.21.8) | 1.21.6, 1.21.7, 1.21.8 | Fabric |
+| `universalkeybinds-1.0.1+mc1.21.10.jar` | 1.0.1 (1.21.9–1.21.11) | 1.21.9, 1.21.10, 1.21.11 | Fabric |
+| `universalkeybinds-1.0.1+mc26.1.2.jar` | 1.0.1 (26.1.x) | 26.1, 26.1.1, 26.1.2 | Fabric |
+| `universalkeybinds-1.0.1+mc26.2.jar` | 1.0.1 (26.2) | 26.2 | Fabric |
 
-For each version: **Channel:** Release · **Version number:** `1.0.0+mc<version>` (pre-filled from the jar) · **Changelog:** `Initial release.`
+For each version: **Channel:** Release · **Version number:** `1.0.1+mc<version>` (pre-filled from the jar) · **Changelog:** `Fabric API is now required; self-contained asset loading; lighter UI; 1.21.11 support.`
 
 > Tip: Modrinth reads `fabric.mod.json` from the jar and pre-fills most of this —
 > double-check the game-version list matches the table.
