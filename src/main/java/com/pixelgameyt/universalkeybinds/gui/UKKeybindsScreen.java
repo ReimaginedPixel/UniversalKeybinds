@@ -1,5 +1,6 @@
 package com.pixelgameyt.universalkeybinds.gui;
 
+import com.pixelgameyt.universalkeybinds.core.UKText;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pixelgameyt.universalkeybinds.UKConfig;
 import com.pixelgameyt.universalkeybinds.compat.UKScreenBase;
@@ -80,7 +81,7 @@ public class UKKeybindsScreen extends UKScreenBase {
     private long flashUntil;
 
     public UKKeybindsScreen(Screen parent) {
-        super(Component.translatable("universalkeybinds.screen.title"));
+        super(UKText.tr("universalkeybinds.screen.title"));
         this.parent = parent;
     }
 
@@ -95,8 +96,8 @@ public class UKKeybindsScreen extends UKScreenBase {
         myWidgets.clear();
 
         searchBox = new EditBox(this.font, this.width - 182, 6, 158, 16,
-                Component.translatable("universalkeybinds.search.hint"));
-        searchBox.setHint(Component.translatable("universalkeybinds.search.hint")
+                UKText.tr("universalkeybinds.search.hint"));
+        searchBox.setHint(UKText.tr("universalkeybinds.search.hint")
                 .withStyle(ChatFormatting.DARK_GRAY));
         searchBox.setValue(searchText);
         searchBox.setResponder(t -> {
@@ -113,15 +114,15 @@ public class UKKeybindsScreen extends UKScreenBase {
         int bw = 416;
         int x = (this.width - bw) / 2;
         int y = this.height - 26;
-        addW(Button.builder(Component.translatable("universalkeybinds.button.export"), b -> doExport())
+        addW(Button.builder(UKText.tr("universalkeybinds.button.export"), b -> doExport())
                 .bounds(x, y, 80, 20).build());
-        addW(Button.builder(Component.translatable("universalkeybinds.button.import"), b -> doImport())
+        addW(Button.builder(UKText.tr("universalkeybinds.button.import"), b -> doImport())
                 .bounds(x + 84, y, 80, 20).build());
-        addW(Button.builder(Component.translatable("universalkeybinds.button.folder"), b -> doPickFolder())
+        addW(Button.builder(UKText.tr("universalkeybinds.button.folder"), b -> doPickFolder())
                 .bounds(x + 168, y, 70, 20).build());
-        addW(Button.builder(Component.translatable("universalkeybinds.button.resetall"), b -> askResetAll())
+        addW(Button.builder(UKText.tr("universalkeybinds.button.resetall"), b -> askResetAll())
                 .bounds(x + 242, y, 90, 20).build());
-        addW(Button.builder(Component.translatable("universalkeybinds.button.done"), b -> onClose())
+        addW(Button.builder(UKText.tr("universalkeybinds.button.done"), b -> onClose())
                 .bounds(x + 336, y, 80, 20).build());
 
         rebuild();
@@ -224,10 +225,10 @@ public class UKKeybindsScreen extends UKScreenBase {
     private void doExport() {
         Profiles.exportDialog(mc(), r -> {
             if (r.error() != null) {
-                setStatus(Component.translatable("universalkeybinds.status.export_failed", r.error())
+                setStatus(UKText.tr("universalkeybinds.status.export_failed", r.error())
                         .withStyle(ChatFormatting.RED));
             } else {
-                setStatus(Component.translatable("universalkeybinds.status.exported",
+                setStatus(UKText.tr("universalkeybinds.status.exported",
                         r.count(), shorten(r.path())).withStyle(ChatFormatting.GREEN));
             }
         });
@@ -236,10 +237,10 @@ public class UKKeybindsScreen extends UKScreenBase {
     private void doImport() {
         Profiles.importDialog(mc(), r -> {
             if (r.error() != null) {
-                setStatus(Component.translatable("universalkeybinds.status.import_failed", r.error())
+                setStatus(UKText.tr("universalkeybinds.status.import_failed", r.error())
                         .withStyle(ChatFormatting.RED));
             } else {
-                setStatus(Component.translatable("universalkeybinds.status.imported",
+                setStatus(UKText.tr("universalkeybinds.status.imported",
                         r.applied(), r.skipped()).withStyle(ChatFormatting.GREEN));
                 rebuild();
             }
@@ -250,7 +251,7 @@ public class UKKeybindsScreen extends UKScreenBase {
         Profiles.folderDialog(mc(), path -> {
             config.savePath = path;
             config.save();
-            setStatus(Component.translatable("universalkeybinds.status.folder_set", shorten(path))
+            setStatus(UKText.tr("universalkeybinds.status.folder_set", shorten(path))
                     .withStyle(ChatFormatting.AQUA));
         });
     }
@@ -262,10 +263,10 @@ public class UKKeybindsScreen extends UKScreenBase {
     private void askResetAll() {
         if (config.confirmResetAll) {
             mc().setScreen(new UKConfirmScreen(this,
-                    Component.translatable("universalkeybinds.resetall.title"),
-                    Component.translatable("universalkeybinds.resetall.message"),
-                    Component.translatable("universalkeybinds.resetall.yes"),
-                    Component.translatable("universalkeybinds.resetall.no"),
+                    UKText.tr("universalkeybinds.resetall.title"),
+                    UKText.tr("universalkeybinds.resetall.message"),
+                    UKText.tr("universalkeybinds.resetall.yes"),
+                    UKText.tr("universalkeybinds.resetall.no"),
                     this::doResetAll));
         } else {
             doResetAll();
@@ -330,7 +331,7 @@ public class UKKeybindsScreen extends UKScreenBase {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, this.width, this.height, 0xF0101014);
+        g.fill(0, 0, this.width, this.height, 0x9E101018);
         g.fill(SIDEBAR_X - 2, TOP - 2, SIDEBAR_X + SIDEBAR_W + 2, this.height - BOTTOM + 2, 0x40000000);
         g.fill(listX() - 4, TOP - 2, listX() + listW() + 8, this.height - BOTTOM + 2, 0x40000000);
 
@@ -352,7 +353,7 @@ public class UKKeybindsScreen extends UKScreenBase {
     }
 
     private Component bannerText() {
-        return Component.translatable("universalkeybinds.conflicts.banner", attention.size());
+        return UKText.tr("universalkeybinds.conflicts.banner", attention.size());
     }
 
     private void renderBanner(GuiGraphics g, int mouseX, int mouseY) {
@@ -385,7 +386,7 @@ public class UKKeybindsScreen extends UKScreenBase {
         Vc.scissor(g, SIDEBAR_X - 2, y0 - 2, SIDEBAR_X + SIDEBAR_W + 2, y1 + 2);
 
         int y = y0 - (int) sideScroll;
-        y = drawSideRow(g, null, Component.translatable("universalkeybinds.sidebar.all"),
+        y = drawSideRow(g, null, UKText.tr("universalkeybinds.sidebar.all"),
                 y, mouseX, mouseY);
         for (ModGroups.Group group : groups) {
             y = drawSideRow(g, group, Component.literal(group.displayName), y, mouseX, mouseY);
@@ -565,7 +566,7 @@ public class UKKeybindsScreen extends UKScreenBase {
                 ChatFormatting cf = level == Conflicts.Level.HARD ? ChatFormatting.RED
                         : level == Conflicts.Level.NONE ? ChatFormatting.GRAY : ChatFormatting.YELLOW;
                 Component what = level == Conflicts.Level.NONE
-                        ? Component.translatable("universalkeybinds.tooltip.unbound")
+                        ? UKText.tr("universalkeybinds.tooltip.unbound")
                         : km.getTranslatedKeyMessage();
                 lines.add(Component.translatable(km.getName()).copy().withStyle(cf)
                         .append(Component.literal(" — ").withStyle(ChatFormatting.DARK_GRAY))
@@ -584,43 +585,43 @@ public class UKKeybindsScreen extends UKScreenBase {
 
         if (hit.zone == Zone.RESET) {
             Component def = km.getDefaultKey().getDisplayName();
-            lines.add(Component.translatable("universalkeybinds.tooltip.reset", def)
+            lines.add(UKText.tr("universalkeybinds.tooltip.reset", def)
                     .withStyle(km.isDefault() ? ChatFormatting.DARK_GRAY : ChatFormatting.YELLOW));
             Vc.tooltip(g, this.font, lines, mouseX, mouseY);
             return;
         }
 
         lines.add(Component.translatable(km.getName()).copy().withStyle(ChatFormatting.WHITE));
-        lines.add(Component.translatable("universalkeybinds.tooltip.category",
+        lines.add(UKText.tr("universalkeybinds.tooltip.category",
                 Vc.categoryTitle(km)).withStyle(ChatFormatting.GRAY));
         String modId = ModGroups.modForCategory(Vc.categoryKey(km));
-        lines.add(Component.translatable("universalkeybinds.tooltip.mod",
+        lines.add(UKText.tr("universalkeybinds.tooltip.mod",
                 ModGroups.displayName(modId)).withStyle(ChatFormatting.GRAY));
         if (km.isUnbound()) {
-            lines.add(Component.translatable("universalkeybinds.tooltip.unbound")
+            lines.add(UKText.tr("universalkeybinds.tooltip.unbound")
                     .withStyle(ChatFormatting.RED));
         } else {
-            lines.add(Component.translatable("universalkeybinds.tooltip.bound",
+            lines.add(UKText.tr("universalkeybinds.tooltip.bound",
                     km.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
         }
-        lines.add(Component.translatable("universalkeybinds.tooltip.default",
+        lines.add(UKText.tr("universalkeybinds.tooltip.default",
                 km.getDefaultKey().getDisplayName()).withStyle(ChatFormatting.DARK_GRAY));
         if (!km.isDefault()) {
-            lines.add(Component.translatable("universalkeybinds.tooltip.changed")
+            lines.add(UKText.tr("universalkeybinds.tooltip.changed")
                     .withStyle(ChatFormatting.AQUA));
         }
         Conflicts.Info info = conflicts.get(km);
         if (info != null) {
             for (KeyMapping other : info.others()) {
                 boolean sameCat = Vc.categoryKey(other).equals(Vc.categoryKey(km));
-                lines.add(Component.translatable(
+                lines.add(UKText.tr(
                                 sameCat ? "universalkeybinds.conflicts.hard" : "universalkeybinds.conflicts.soft",
                                 Component.translatable(other.getName()))
                         .withStyle(sameCat ? ChatFormatting.RED : ChatFormatting.YELLOW));
             }
         }
         if (hit.zone == Zone.SLOT) {
-            lines.add(Component.translatable(listening == km
+            lines.add(UKText.tr(listening == km
                             ? "universalkeybinds.tooltip.listening"
                             : "universalkeybinds.tooltip.clicktobind")
                     .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));

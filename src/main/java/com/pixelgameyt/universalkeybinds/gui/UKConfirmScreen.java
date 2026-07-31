@@ -40,7 +40,7 @@ public class UKConfirmScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, this.width, this.height, 0xF0101014);
+        g.fill(0, 0, this.width, this.height, 0x9E101018);
         g.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 46, 0xFFFF5555);
         List<FormattedCharSequence> lines = this.font.split(message, 300);
         int y = this.height / 2 - 28;

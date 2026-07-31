@@ -2,6 +2,7 @@ package com.pixelgameyt.universalkeybinds.gui;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.pixelgameyt.universalkeybinds.UniversalKeybinds;
 import com.pixelgameyt.universalkeybinds.compat.Vc;
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,7 +34,16 @@ public final class KeyAtlas {
             return;
         }
         sprites = new HashMap<>();
-        texture = Vc.id(UniversalKeybinds.MOD_ID, "textures/gui/keys.png");
+        // Register the atlas as a dynamic texture read straight from our jar.
+        // Mod jars are only served through the resource system when Fabric API's
+        // resource loader is installed; this path works with bare Fabric Loader.
+        texture = Vc.id(UniversalKeybinds.MOD_ID, "keys_atlas");
+        try (InputStream in = KeyAtlas.class.getResourceAsStream(
+                "/assets/universalkeybinds/textures/gui/keys.png")) {
+            Vc.registerTex(texture, NativeImage.read(in));
+        } catch (Exception e) {
+            UniversalKeybinds.LOGGER.error("Failed to load key atlas texture", e);
+        }
         try (InputStream in = KeyAtlas.class.getResourceAsStream("/assets/universalkeybinds/keys.json")) {
             Map<String, List<Integer>> raw = new Gson().fromJson(
                     new InputStreamReader(in, StandardCharsets.UTF_8),

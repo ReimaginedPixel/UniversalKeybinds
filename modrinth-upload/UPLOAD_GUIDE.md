@@ -36,7 +36,7 @@ Upload each jar from `jars/` as its **own version**. For every file:
 | `universalkeybinds-1.0.0+mc1.21.1.jar` | 1.0.0 (1.21–1.21.1) | 1.21, 1.21.1 | Fabric |
 | `universalkeybinds-1.0.0+mc1.21.5.jar` | 1.0.0 (1.21.2–1.21.5) | 1.21.2, 1.21.3, 1.21.4, 1.21.5 | Fabric |
 | `universalkeybinds-1.0.0+mc1.21.8.jar` | 1.0.0 (1.21.6–1.21.8) | 1.21.6, 1.21.7, 1.21.8 | Fabric |
-| `universalkeybinds-1.0.0+mc1.21.10.jar` | 1.0.0 (1.21.9–1.21.10) | 1.21.9, 1.21.10 | Fabric |
+| `universalkeybinds-1.0.0+mc1.21.10.jar` | 1.0.0 (1.21.9–1.21.11) | 1.21.9, 1.21.10, 1.21.11 | Fabric |
 | `universalkeybinds-1.0.0+mc26.1.2.jar` | 1.0.0 (26.1.x) | 26.1, 26.1.1, 26.1.2 | Fabric |
 | `universalkeybinds-1.0.0+mc26.2.jar` | 1.0.0 (26.2) | 26.2 | Fabric |
 
@@ -48,7 +48,7 @@ For each version: **Channel:** Release · **Version number:** `1.0.0+mc<version>
 ## 4. Optional but recommended
 
 - **Gallery:** add in-game screenshots of the keybinds screen (open Options → Controls → Key Binds with the mod installed, press F2).
-- **Dependencies tab:** add **ModMenu** as *optional*.
+- **Dependencies tab:** add **Fabric API** as *required* and **ModMenu** as *optional*.
 - Publish 🎉
 
 ## Files in this folder

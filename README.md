@@ -33,10 +33,13 @@ keybinds screen with something much better.
 ## Installation
 
 1. Install the [Fabric Loader](https://fabricmc.net/use/).
-2. Drop `universalkeybinds-<version>.jar` into your `mods` folder.
-3. That's it. No dependencies. ([ModMenu](https://modrinth.com/mod/modmenu) optional, for the config screen.)
+2. Install the [Fabric API](https://modrinth.com/mod/fabric-api) (required).
+3. Drop `universalkeybinds-<version>.jar` into your `mods` folder. Done.
 
-Works on **1.20 to 1.20.6**, **1.21 to 1.21.10** and **26.1 to 26.2**. Pick the jar
+[ModMenu](https://modrinth.com/mod/modmenu) is optional; the settings screen is also
+reachable from the gear button inside the keybinds screen.
+
+Works on **1.20 to 1.20.6**, **1.21 to 1.21.11** and **26.1 to 26.2**. Pick the jar
 matching your Minecraft version.
 
 ## Building
