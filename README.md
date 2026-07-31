@@ -76,4 +76,11 @@ Plain JSON: diff it, sync it, put it in your dotfiles.
 
 ## License
 
-[MIT](LICENSE). Do whatever you like, credit appreciated.
+Dual licensed:
+
+- **Code**: [MIT](LICENSE). Do whatever you like, credit appreciated.
+- **Assets** (icon, keycap sprites and all pixel art): [CC BY 4.0](LICENSE-ASSETS).
+  Free to use and adapt, but if you use them outside this project you **must credit
+  ReimaginedPixel** and link back here. Suggested credit line:
+  `Keycap pixel art by ReimaginedPixel (https://github.com/ReimaginedPixel/UniversalKeybinds)`.
+  Playing with the mod or shipping it unmodified in a modpack needs no extra credit.

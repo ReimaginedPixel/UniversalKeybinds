@@ -12,7 +12,7 @@
     "sources": "https://github.com/ReimaginedPixel/UniversalKeybinds",
     "issues": "https://github.com/ReimaginedPixel/UniversalKeybinds/issues"
   },
-  "license": "MIT",
+  "license": "MIT AND CC-BY-4.0",
   "icon": "assets/universalkeybinds/icon.png",
   "environment": "client",
   "entrypoints": {

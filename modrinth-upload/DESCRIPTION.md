@@ -38,6 +38,13 @@ through the keybinds screen *again*. Universal Keybinds ends that:
 - **Minecraft 1.20 → 26.2** on Fabric — download the file matching your game version.
 - Handles modded keybinds automatically — nothing for mod authors to do.
 
+## License
+
+Code is **MIT**. The icon and all keycap pixel art are **CC BY 4.0**: free to use and
+adapt, but you **must credit ReimaginedPixel** (with a link back to this project) if you
+use them outside of Universal Keybinds. Playing the mod or including it in modpacks
+needs no extra credit.
+
 ---
 
 *Found a bug? Report it on the [issue tracker](https://github.com/ReimaginedPixel/UniversalKeybinds/issues).*

@@ -1,0 +1,35 @@
+Universal Keybinds - Asset License
+==================================
+
+All pixel art and image assets in this repository are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0), NOT the
+MIT license that covers the source code.
+
+Covered assets include (but are not limited to):
+
+  - Assets/IconMod.png
+  - Assets/textures sprite. abc and other buttons.png
+  - src/main/resources/assets/universalkeybinds/icon.png
+  - src/main/resources/assets/universalkeybinds/textures/** (keycap sprite
+    atlas and everything derived from it)
+  - modrinth-upload/icon.png
+
+You are free to share and adapt these assets, including commercially, under
+the following condition:
+
+  ATTRIBUTION REQUIRED. If you use these assets outside of the Universal
+  Keybinds project, you must give visible credit to ReimaginedPixel and link
+  back to the source. Suggested credit line:
+
+    "Keycap pixel art by ReimaginedPixel
+     (https://github.com/ReimaginedPixel/UniversalKeybinds)"
+
+  You must also indicate if changes were made, and you may not suggest that
+  ReimaginedPixel endorses you or your use.
+
+Using the assets unmodified as part of this mod (installing it, running it,
+redistributing the unmodified mod jar, including it in modpacks) needs no
+extra credit.
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/

@@ -17,7 +17,11 @@ Everything you need is in this folder. Total time: ~10 minutes.
 - **Description tab:** paste the contents of `DESCRIPTION.md` (it's Modrinth-flavored Markdown).
 - **Links:** Source / Issues → your GitHub repo:
   `https://github.com/ReimaginedPixel/UniversalKeybinds`
-- **License:** MIT.
+- **License:** pick **Custom** and enter SPDX `MIT AND CC-BY-4.0` with a link to
+  `https://github.com/ReimaginedPixel/UniversalKeybinds/blob/main/LICENSE`
+  (code is MIT; the pixel-art assets are CC BY 4.0 and require credit to
+  ReimaginedPixel when used outside the project). If you prefer a dropdown
+  option, choose MIT; the description already spells out the asset terms.
 - **Tags:** `Utility`, `Game Mechanics` (client-side). Set **Client-side: required**, **Server-side: unsupported**.
 
 ## 3. Upload versions (the jars)
