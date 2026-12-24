@@ -339,12 +339,16 @@ public class UKKeybindsScreen extends UKScreenBase {
 
         g.drawCenteredString(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
 
+        // the message sits on the end of the list: the buttons below take the whole width at the usual GUI scales
+        List<FormattedCharSequence> message = status != null && System.currentTimeMillis() < statusUntil
+                ? this.font.split(status, listW() + 4) : List.of();
+        int messageTop = message.isEmpty() ? this.height - BOTTOM : this.height - BOTTOM - 5 - message.size() * 10;
+
         renderBanner(g, mouseX, mouseY);
         renderSidebar(g, mouseX, mouseY);
-        renderList(g, mouseX, mouseY);
-
-        if (status != null && System.currentTimeMillis() < statusUntil) {
-            renderStatus(g);
+        renderList(g, mouseX, mouseY, messageTop);
+        if (!message.isEmpty()) {
+            renderMessage(g, message, messageTop);
         }
 
         for (net.minecraft.client.gui.components.AbstractWidget w : myWidgets) {
@@ -354,16 +358,11 @@ public class UKKeybindsScreen extends UKScreenBase {
         renderTooltips(g, mouseX, mouseY);
     }
 
-    /** Drawn over the end of the list: at the usual GUI scales the buttons below take the whole width. */
-    private void renderStatus(GuiGraphics g) {
-        int left = listX() - 4;
-        int right = listX() + listW() + 8;
-        int bottom = this.height - BOTTOM + 2;
-        List<FormattedCharSequence> lines = this.font.split(status, right - left - 8);
-        int y = bottom - 3 - lines.size() * 10;
-        g.fill(left, y - 4, right, bottom, 0xF0101018);
+    private void renderMessage(GuiGraphics g, List<FormattedCharSequence> lines, int top) {
+        g.fill(listX() - 4, top, listX() + listW() + 8, this.height - BOTTOM + 2, 0xF0101018);
+        int y = top + 4;
         for (FormattedCharSequence line : lines) {
-            g.drawString(this.font, line, left + 4, y, 0xFFFFFFFF);
+            g.drawString(this.font, line, listX(), y, 0xFFFFFFFF);
             y += 10;
         }
     }
@@ -455,12 +454,13 @@ public class UKKeybindsScreen extends UKScreenBase {
         return y + 20;
     }
 
-    private void renderList(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderList(GuiGraphics g, int mouseX, int mouseY, int bottom) {
         int x0 = listX();
         int y0 = TOP;
         int w = listW();
         int h = listH();
-        Vc.scissor(g, x0 - 2, y0, x0 + w + 6, y0 + h);
+        // cut off, not just covered: on 1.20 the text shines through a box drawn over it
+        Vc.scissor(g, x0 - 2, y0, x0 + w + 6, bottom);
 
         long now = System.currentTimeMillis();
         for (int i = 0; i < rows.size(); i++) {
