@@ -81,7 +81,16 @@ public final class Profiles {
                     skipped++;
                     continue;
                 }
-                km.setKey(InputConstants.getKey(key));
+                InputConstants.Key parsed;
+                try {
+                    parsed = InputConstants.getKey(key);
+                } catch (IllegalArgumentException e) {
+                    // the profile comes from a game version that knows more keys than this one
+                    UniversalKeybinds.LOGGER.warn("Skipped {}: this Minecraft version has no key {}", id, key);
+                    skipped++;
+                    continue;
+                }
+                km.setKey(parsed);
                 applied++;
             }
             KeyMapping.resetMapping();
