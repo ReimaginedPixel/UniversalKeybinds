@@ -26,6 +26,9 @@ def MATRIX = [
     '1.21.10': [range: '>=1.21.9 <=1.21.11', java: 21, compat: 'v1219', modmenu: '16.0.1'],
     '26.1.2' : [range: '>=26.1 <=26.1.2',   java: 25, compat: 'v261',  modmenu: '18.0.0'],
     '26.2'   : [range: '>=26.2 <=26.2',     java: 25, compat: 'v26',   modmenu: '20.0.1'],
+    // from here on the game runs on SDL instead of GLFW
+    '26.3'   : [range: '>=26.3 <=26.3',     java: 25, compat: 'v263',  modmenu: '21.0.3', sdl: true],
+    '26.4.1' : [range: '>=26.4 <=26.4.1',   java: 25, compat: 'v264',  modmenu: '22.0.0-rc.3', sdl: true],
 ]
 
 def mcver = findProperty('mcver')
@@ -37,6 +40,8 @@ if (M == null) {
 // 26.x ships unobfuscated Minecraft: the loom jar exposes two plugins —
 // 'fabric-loom' (legacy remap flow) and 'net.fabricmc.fabric-loom' (no-remap flow)
 def UNOBF = M.compat.startsWith('v26')
+// key codes and file dialogs belong to the window library, not to one Minecraft version
+def NATIVE = M.sdl ? 'sdl' : 'glfw'
 apply plugin: (UNOBF ? 'net.fabricmc.fabric-loom' : 'fabric-loom')
 
 version = "${mod_version}+mc${mcver}"
@@ -59,17 +64,27 @@ if (UNOBF) {
     tasks.register('genV26Sources', Sync) {
         from 'src/main/java'
         into v26Dir
+        inputs.property 'compat', M.compat
+        inputs.file buildFile // the rules below are not an input on their own
         filter { String line ->
-            line.replace('GuiGraphics', 'GuiGraphicsExtractor')
+            def out = line.replace('GuiGraphics', 'GuiGraphicsExtractor')
                 .replace('ResourceLocation', 'Identifier')
                 .replace('public void render(GuiGraphicsExtractor', 'public void extractRenderState(GuiGraphicsExtractor')
                 .replace('.render(g, mouseX, mouseY, delta)', '.extractRenderState(g, mouseX, mouseY, delta)')
                 .replace('.drawString(', '.text(')
                 .replace('.drawCenteredString(', '.centeredText(')
                 .replace('.setScreen(', '.setScreenAndShow(')
+            if (M.compat == 'v264') {
+                // 26.4 asks the graphics object for the mouse instead of passing it along
+                out = out.replace('extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {',
+                                'extractRenderState(GuiGraphicsExtractor g) { int mouseX = g.mouseX(); int mouseY = g.mouseY();')
+                        .replace('.extractRenderState(g, mouseX, mouseY, delta)', '.extractRenderState(g)')
+                        .replace('forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)', 'forUI(SoundEvents.UI_BUTTON_CLICK)')
+            }
+            out
         }
     }
-    sourceSets.main.java.srcDirs = [v26Dir, "src/compat/${M.compat}/java"]
+    sourceSets.main.java.srcDirs = [v26Dir, "src/compat/${M.compat}/java", "src/compat/${NATIVE}/java"]
     tasks.matching { it.name in ['compileJava', 'sourcesJar'] }.configureEach {
         dependsOn 'genV26Sources'
     }
@@ -78,6 +93,7 @@ if (UNOBF) {
         main {
             java {
                 srcDir "src/compat/${M.compat}/java"
+                srcDir "src/compat/${NATIVE}/java"
             }
         }
     }

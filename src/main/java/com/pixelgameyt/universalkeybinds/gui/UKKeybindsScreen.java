@@ -3,6 +3,7 @@ package com.pixelgameyt.universalkeybinds.gui;
 import com.pixelgameyt.universalkeybinds.core.UKText;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pixelgameyt.universalkeybinds.UKConfig;
+import com.pixelgameyt.universalkeybinds.compat.UKNative;
 import com.pixelgameyt.universalkeybinds.compat.UKScreenBase;
 import com.pixelgameyt.universalkeybinds.compat.Vc;
 import com.pixelgameyt.universalkeybinds.core.Conflicts;
@@ -717,21 +718,16 @@ public class UKKeybindsScreen extends UKScreenBase {
     @Override
     protected boolean uKeyPressed(int keyCode, int scanCode, int modifiers) {
         if (listening != null) {
-            if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+            InputConstants.Key key = UKNative.physicalKey(keyCode, scanCode);
+            if (keyCode == InputConstants.KEY_ESCAPE) {
                 bind(listening, InputConstants.UNKNOWN);
-            } else {
-                bind(listening, physicalKey(keyCode, scanCode));
+            } else if (!key.equals(InputConstants.UNKNOWN)) {
+                // a key the system has no code for is ignored, same as vanilla
+                bind(listening, key);
             }
             return true;
         }
         return false;
-    }
-
-    /** Same logic vanilla uses; InputConstants.getKey(int,int) vanished in 1.21.9. */
-    private static InputConstants.Key physicalKey(int keyCode, int scanCode) {
-        return keyCode == -1
-                ? InputConstants.Type.SCANCODE.getOrCreate(scanCode)
-                : InputConstants.Type.KEYSYM.getOrCreate(keyCode);
     }
 
     @Override

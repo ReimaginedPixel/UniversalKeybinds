@@ -8,12 +8,10 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.pixelgameyt.universalkeybinds.UKConfig;
 import com.pixelgameyt.universalkeybinds.UniversalKeybinds;
+import com.pixelgameyt.universalkeybinds.compat.UKNative;
 import com.pixelgameyt.universalkeybinds.compat.Vc;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.PointerBuffer;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -95,66 +93,39 @@ public final class Profiles {
         }
     }
 
-    // ---- native dialogs (run off the render thread, applied back on it) ----
+    // ---- native dialogs (see UKNative, answers come back on the render thread) ----
 
     public static void exportDialog(Minecraft mc, Consumer<ExportResult> done) {
         String def = UKConfig.get().resolveSaveDir()
                 .resolve("universal-keybinds-" + LocalDate.now() + ".json").toString();
-        Thread t = new Thread(() -> {
-            String chosen;
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                PointerBuffer filters = stack.mallocPointer(1);
-                filters.put(stack.UTF8("*.json"));
-                filters.flip();
-                chosen = TinyFileDialogs.tinyfd_saveFileDialog(
-                        "Export keybinds", def, filters, "Keybind profile (*.json)");
+        UKNative.saveJson(mc, "Export keybinds", def, (path, error) -> {
+            if (error != null) {
+                done.accept(new ExportResult(0, null, error));
+            } else if (path != null) {
+                done.accept(exportTo(mc, Path.of(path)));
             }
-            String finalChosen = chosen;
-            mc.execute(() -> {
-                if (finalChosen == null) {
-                    return; // cancelled
-                }
-                done.accept(exportTo(mc, Path.of(finalChosen)));
-            });
-        }, "UKB-export-dialog");
-        t.setDaemon(true);
-        t.start();
+        });
     }
 
     public static void importDialog(Minecraft mc, Consumer<ImportResult> done) {
         String def = UKConfig.get().resolveSaveDir().toString() + java.io.File.separator;
-        Thread t = new Thread(() -> {
-            String chosen;
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                PointerBuffer filters = stack.mallocPointer(1);
-                filters.put(stack.UTF8("*.json"));
-                filters.flip();
-                chosen = TinyFileDialogs.tinyfd_openFileDialog(
-                        "Import keybinds", def, filters, "Keybind profile (*.json)", false);
+        UKNative.openJson(mc, "Import keybinds", def, (path, error) -> {
+            if (error != null) {
+                done.accept(new ImportResult(0, 0, error));
+            } else if (path != null) {
+                done.accept(importFrom(mc, Path.of(path)));
             }
-            String finalChosen = chosen;
-            mc.execute(() -> {
-                if (finalChosen == null) {
-                    return;
-                }
-                done.accept(importFrom(mc, Path.of(finalChosen)));
-            });
-        }, "UKB-import-dialog");
-        t.setDaemon(true);
-        t.start();
+        });
     }
 
     public static void folderDialog(Minecraft mc, Consumer<String> done) {
         String def = UKConfig.get().resolveSaveDir().toString();
-        Thread t = new Thread(() -> {
-            String chosen = TinyFileDialogs.tinyfd_selectFolderDialog("Choose keybind save folder", def);
-            mc.execute(() -> {
-                if (chosen != null) {
-                    done.accept(chosen);
-                }
-            });
-        }, "UKB-folder-dialog");
-        t.setDaemon(true);
-        t.start();
+        UKNative.pickFolder(mc, "Choose keybind save folder", def, (path, error) -> {
+            if (error != null) {
+                UniversalKeybinds.LOGGER.warn("Could not open the folder dialog: {}", error);
+            } else if (path != null) {
+                done.accept(path);
+            }
+        });
     }
 }
