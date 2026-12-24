@@ -22,6 +22,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -343,7 +344,7 @@ public class UKKeybindsScreen extends UKScreenBase {
         renderList(g, mouseX, mouseY);
 
         if (status != null && System.currentTimeMillis() < statusUntil) {
-            g.drawString(this.font, status, 8, this.height - BOTTOM + 12, 0xFFFFFFFF);
+            renderStatus(g);
         }
 
         for (net.minecraft.client.gui.components.AbstractWidget w : myWidgets) {
@@ -351,6 +352,20 @@ public class UKKeybindsScreen extends UKScreenBase {
         }
 
         renderTooltips(g, mouseX, mouseY);
+    }
+
+    /** Drawn over the end of the list: at the usual GUI scales the buttons below take the whole width. */
+    private void renderStatus(GuiGraphics g) {
+        int left = listX() - 4;
+        int right = listX() + listW() + 8;
+        int bottom = this.height - BOTTOM + 2;
+        List<FormattedCharSequence> lines = this.font.split(status, right - left - 8);
+        int y = bottom - 3 - lines.size() * 10;
+        g.fill(left, y - 4, right, bottom, 0xF0101018);
+        for (FormattedCharSequence line : lines) {
+            g.drawString(this.font, line, left + 4, y, 0xFFFFFFFF);
+            y += 10;
+        }
     }
 
     private Component bannerText() {
