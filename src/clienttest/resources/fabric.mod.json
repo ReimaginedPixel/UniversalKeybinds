@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "universalkeybinds-clienttest",
+  "version": "1.0.0",
+  "name": "Universal Keybinds Client Test",
+  "description": "Walks through the keybinds screen in a real game window and saves screenshots. Never shipped.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.pixelgameyt.universalkeybinds.clienttest.KeybindsWalk"
+    ]
+  },
+  "depends": {
+    "universalkeybinds": "*"
+  }
+}

@@ -58,46 +58,39 @@ repositories {
     }
 }
 
+// 26.x renamed core GUI types; the shared sources are rewritten line by line
+def toV26 = { String line ->
+    def out = line.replace('GuiGraphics', 'GuiGraphicsExtractor')
+            .replace('ResourceLocation', 'Identifier')
+            .replace('public void render(GuiGraphicsExtractor', 'public void extractRenderState(GuiGraphicsExtractor')
+            .replace('.render(g, mouseX, mouseY, delta)', '.extractRenderState(g, mouseX, mouseY, delta)')
+            .replace('.drawString(', '.text(')
+            .replace('.drawCenteredString(', '.centeredText(')
+            .replace('.setScreen(', '.setScreenAndShow(')
+    if (M.compat == 'v264') {
+        // 26.4 asks the graphics object for the mouse instead of passing it along
+        out = out.replace('extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {',
+                        'extractRenderState(GuiGraphicsExtractor g) { int mouseX = g.mouseX(); int mouseY = g.mouseY();')
+                .replace('.extractRenderState(g, mouseX, mouseY, delta)', '.extractRenderState(g)')
+                .replace('forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)', 'forUI(SoundEvents.UI_BUTTON_CLICK)')
+    }
+    out
+}
+def mainSrc = 'src/main/java'
 if (UNOBF) {
-    // 26.x renamed core GUI types; mechanically rewrite the shared sources
-    def v26Dir = layout.buildDirectory.dir('v26src').get().asFile
+    mainSrc = layout.buildDirectory.dir('v26src').get().asFile
     tasks.register('genV26Sources', Sync) {
         from 'src/main/java'
-        into v26Dir
+        into mainSrc
         inputs.property 'compat', M.compat
-        inputs.file buildFile // the rules below are not an input on their own
-        filter { String line ->
-            def out = line.replace('GuiGraphics', 'GuiGraphicsExtractor')
-                .replace('ResourceLocation', 'Identifier')
-                .replace('public void render(GuiGraphicsExtractor', 'public void extractRenderState(GuiGraphicsExtractor')
-                .replace('.render(g, mouseX, mouseY, delta)', '.extractRenderState(g, mouseX, mouseY, delta)')
-                .replace('.drawString(', '.text(')
-                .replace('.drawCenteredString(', '.centeredText(')
-                .replace('.setScreen(', '.setScreenAndShow(')
-            if (M.compat == 'v264') {
-                // 26.4 asks the graphics object for the mouse instead of passing it along
-                out = out.replace('extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {',
-                                'extractRenderState(GuiGraphicsExtractor g) { int mouseX = g.mouseX(); int mouseY = g.mouseY();')
-                        .replace('.extractRenderState(g, mouseX, mouseY, delta)', '.extractRenderState(g)')
-                        .replace('forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)', 'forUI(SoundEvents.UI_BUTTON_CLICK)')
-            }
-            out
-        }
+        inputs.file buildFile // the rules above are not an input on their own
+        filter toV26
     }
-    sourceSets.main.java.srcDirs = [v26Dir, "src/compat/${M.compat}/java", "src/compat/${NATIVE}/java"]
     tasks.matching { it.name in ['compileJava', 'sourcesJar'] }.configureEach {
         dependsOn 'genV26Sources'
     }
-} else {
-    sourceSets {
-        main {
-            java {
-                srcDir "src/compat/${M.compat}/java"
-                srcDir "src/compat/${NATIVE}/java"
-            }
-        }
-    }
 }
+sourceSets.main.java.srcDirs = [mainSrc, "src/compat/${M.compat}/java", "src/compat/${NATIVE}/java"]
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcver}"
@@ -143,5 +136,99 @@ jar {
     }
     from('LICENSE-ASSETS') {
         rename { "${it}_${base.archivesName.get()}" }
+    }
+}
+
+// ---- Client test: plays through the mod in a real game window, never part of the jar ----
+// ./gradlew runClienttest -Pmcver=26.3                  the jar on the version it was built against
+// ./gradlew runClienttest -Pmcver=26.4.1 -Prunver=26.4  the same jar on another version of its range
+// -Pdialogs also opens the native file dialogs, -Pprofile=<file> also imports a profile from another version.
+// Screenshots and result.txt land in build/clienttest/<version>.
+def runver = findProperty('runver') ?: mcver
+// Fabric API and Mod Menu to test with, by the version the game runs on
+def TEST_MODS = [
+    '1.20'   : ['0.83.0+1.20', '7.2.2'],      '1.20.1' : ['0.92.13+1.20.1', '7.2.2'],
+    '1.20.4' : ['0.97.3+1.20.4', '9.2.0'],    '1.20.6' : ['0.100.8+1.20.6', '10.0.0'],
+    '1.21.1' : ['0.116.19+1.21.1', '11.0.4'], '1.21.5' : ['0.128.2+1.21.5', '14.0.2'],
+    '1.21.8' : ['0.136.1+1.21.8', '15.0.2'],  '1.21.10': ['0.138.4+1.21.10', '16.0.1'],
+    '1.21.11': ['0.141.7+1.21.11', '17.0.1'], '26.1.2' : ['0.155.5+26.1.2', '18.0.2'],
+    '26.2'   : ['0.161.2+26.2', '20.0.5'],    '26.3'   : ['0.170.0+26.3', '21.0.3'],
+    '26.4'   : ['0.169.4+26.4', '22.0.0-rc.3'], '26.4.1': ['0.170.1+26.4.1', '22.0.0-rc.3'],
+]
+def testSrc = 'src/clienttest/java'
+if (UNOBF) {
+    testSrc = layout.buildDirectory.dir('v26clienttest').get().asFile
+    tasks.register('genV26Clienttest', Sync) {
+        from 'src/clienttest/java', "src/clienttest/${NATIVE}"
+        into testSrc
+        inputs.property 'compat', M.compat
+        inputs.file buildFile
+        filter { String line ->
+            def out = toV26(line).replace('GLFW.glfwGetCurrentContext()', 'mc.getWindow().handle()')
+            if (M.compat == 'v264') {
+                out = out.replace('w.visible', 'w.isVisible()')
+            }
+            // the open screen moved from Minecraft to Gui in 26.2
+            M.compat == 'v261' ? out : out.replace('mc.screen', 'mc.gui.screen()').replace('mc.getOverlay()', 'mc.gui.overlay()')
+        }
+    }
+}
+sourceSets {
+    clienttest {
+        java.srcDirs = UNOBF ? [testSrc] : [testSrc, "src/clienttest/${NATIVE}"]
+        compileClasspath += main.compileClasspath + main.output
+    }
+}
+tasks.named('compileClienttestJava') {
+    if (UNOBF) {
+        dependsOn 'genV26Clienttest'
+    }
+}
+def clienttestJar = tasks.register('clienttestJar', Jar) {
+    from sourceSets.clienttest.output
+    destinationDirectory = layout.buildDirectory.dir('clienttest/jars')
+    archiveClassifier = 'clienttest'
+}
+if (!UNOBF) {
+    clienttestJar.configure { archiveClassifier = 'clienttest-dev' }
+    def named = clienttestJar
+    clienttestJar = tasks.register('remapClienttestJar', net.fabricmc.loom.task.RemapJarTask) {
+        inputFile = named.flatMap { it.archiveFile }
+        destinationDirectory = layout.buildDirectory.dir('clienttest/jars')
+        archiveClassifier = 'clienttest'
+        addNestedDependencies = false
+    }
+}
+if (TEST_MODS[runver]) {
+    dependencies {
+        productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${TEST_MODS[runver][0]}") { transitive = false }
+        productionRuntimeMods("com.terraformersmc:modmenu:${TEST_MODS[runver][1]}") { transitive = false }
+    }
+}
+tasks.register('runClienttest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    def dir = layout.buildDirectory.dir("clienttest/${runver}").get().asFile
+    def result = new File(dir, 'result.txt')
+    if (runver != mcver) {
+        minecraftVersion = runver
+    }
+    mods.from clienttestJar
+    runDir = dir
+    jvmArgs.addAll('-Xmx2G', "-Dukb.dialogs=${project.hasProperty('dialogs')}", "-Dukb.profile=${findProperty('profile') ?: ''}")
+    programArgs.addAll('--username', 'Tester', '--width', '960', '--height', '600')
+    doFirst {
+        // a fresh start: silent, no welcome screen, no pause when the window loses the focus
+        ['config', 'saves', 'screenshots'].each { new File(dir, it).deleteDir() }
+        result.delete()
+        dir.mkdirs()
+        new File(dir, 'options.txt').text = ['version:3463', 'onboardAccessibility:false', 'soundCategory_master:0.0', 'narrator:0',
+                'tutorialStep:none', 'pauseOnLostFocus:false', 'guiScale:3', 'renderDistance:4', 'simulationDistance:5', 'maxFps:60',
+                'enableVsync:false', 'realmsNotifications:false', 'lang:en_us'].join('\n') + '\n'
+    }
+    doLast {
+        def text = result.exists() ? result.text : 'FAIL the game closed before the end'
+        println text
+        if (!text.startsWith('PASS')) {
+            throw new GradleException("The client test on ${runver} found a problem, see ${dir}")
+        }
     }
 }
