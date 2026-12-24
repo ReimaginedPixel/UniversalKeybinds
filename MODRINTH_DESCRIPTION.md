@@ -35,7 +35,7 @@ through the keybinds screen *again*. Universal Keybinds ends that:
 ## Compatibility
 
 - **Client-side only.** Requires [Fabric API](https://modrinth.com/mod/fabric-api). ModMenu optional (settings are also reachable from the gear button in the keybinds screen).
-- **Minecraft 1.20 → 26.2** on Fabric — download the file matching your game version.
+- **Minecraft 1.20 to 26.4.1** on Fabric: download the file matching your game version.
 - Handles modded keybinds automatically — nothing for mod authors to do.
 
 ## License

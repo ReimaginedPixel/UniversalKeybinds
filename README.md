@@ -3,7 +3,7 @@
 > Your keybinds, everywhere. Save, export and import your Minecraft keybinds so you never
 > set them up by hand again, across every install, instance and modpack.
 
-A **client-side Fabric mod** for Minecraft **1.20 to 26.2** that replaces the vanilla
+A **client-side Fabric mod** for Minecraft **1.20 to 26.4.1** that replaces the vanilla
 keybinds screen with something much better.
 
 ![icon](src/main/resources/assets/universalkeybinds/icon.png)
@@ -39,29 +39,45 @@ keybinds screen with something much better.
 [ModMenu](https://modrinth.com/mod/modmenu) is optional; the settings screen is also
 reachable from the gear button inside the keybinds screen.
 
-Works on **1.20 to 1.20.6**, **1.21 to 1.21.11** and **26.1 to 26.2**. Pick the jar
+Works on **1.20 to 1.20.6**, **1.21 to 1.21.11** and **26.1 to 26.4.1**. Pick the jar
 matching your Minecraft version.
 
 ## Building
+
+Gradle itself has to run on **Java 25**. The targets up to 1.21.11 are compiled with a Java 21
+toolchain, so have both installed.
 
 ```bash
 # build one version
 ./gradlew build -Pmcver=1.21.1
 
 # valid targets:
-# 1.20.1  1.20.4  1.20.6  1.21.1  1.21.5  1.21.8  1.21.10  26.1.2  26.2
+# 1.20.1  1.20.4  1.20.6  1.21.1  1.21.5  1.21.8  1.21.10  26.1.2  26.2  26.3  26.4.1
 ```
 
 Jars land in `build/libs/`. The whole matrix:
 
 ```bash
-for v in 1.20.1 1.20.4 1.20.6 1.21.1 1.21.5 1.21.8 1.21.10 26.1.2 26.2; do
+for v in 1.20.1 1.20.4 1.20.6 1.21.1 1.21.5 1.21.8 1.21.10 26.1.2 26.2 26.3 26.4.1; do
   ./gradlew build -Pmcver=$v
 done
 ```
 
 The codebase is written against **Mojang mappings** with a small per-version compat layer in
-`src/compat/`. That is how one source tree spans 1.20 to 26.2.
+`src/compat/`. That is how one source tree spans 1.20 to 26.4.1.
+
+### Testing in the real game
+
+```bash
+# play through the mod with the jar for 26.4.1, in Minecraft 26.4
+./gradlew runClienttest -Pmcver=26.4.1 -Prunver=26.4
+```
+
+This starts the real game with the built jar, makes a new world, opens the keybinds screen through
+the menus and tries search, sidebar, binding, conflicts, export, reset, import and settings. The
+result and the screenshots land in `build/clienttest/<version>/`. `-Prunver` is optional and picks
+the game version, `-Pdialogs` also opens the native file dialogs, `-Pprofile=<file>` also imports
+that profile. The test is its own source set (`src/clienttest`) and never part of the jar.
 
 ## Profile format
 
