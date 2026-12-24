@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Groups keybind categories by the mod that (most likely) registered them.
@@ -30,10 +31,16 @@ public final class ModGroups {
         }
     }
 
+    /** Up to 1.21.8. Mods use the same "key.categories." prefix, so the prefix alone says nothing. */
+    private static final Set<String> VANILLA_CATEGORIES = Set.of(
+            "key.categories.movement", "key.categories.misc", "key.categories.multiplayer",
+            "key.categories.gameplay", "key.categories.ui", "key.categories.inventory",
+            "key.categories.creative");
+
     /** category key -> owning mod id */
     public static String modForCategory(String categoryKey) {
         String lc = categoryKey.toLowerCase(Locale.ROOT);
-        if (lc.startsWith("key.categories.") || lc.startsWith("minecraft:")) {
+        if (VANILLA_CATEGORIES.contains(lc) || lc.startsWith("minecraft:")) {
             return "minecraft";
         }
         List<ModContainer> mods = new ArrayList<>(FabricLoader.getInstance().getAllMods());
